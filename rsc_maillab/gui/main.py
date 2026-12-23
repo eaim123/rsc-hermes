@@ -227,13 +227,13 @@ class MainWindow(QMainWindow):
         self.current_template_path: Path | None = None
 
         self.setWindowTitle(
-            "RSC MailLab"
+            "RSC Hermes"
         )
 
         self.logo_path = (
             Path(__file__).resolve().parent.parent
             / "assets"
-            / "rsc-maillab.png"
+            / "hermes-avatar.png"
         )
 
         if self.logo_path.is_file():
@@ -287,15 +287,15 @@ class MainWindow(QMainWindow):
         )
 
         root.setSpacing(
-            14
+            9
         )
 
         title = QLabel(
-            "RSC MailLab"
+            "RSC Hermes"
         )
 
         title.setStyleSheet(
-            "font-size: 28px; "
+            "font-size: 28px; color: #43baff; "
             "font-weight: bold;"
         )
 
@@ -304,13 +304,40 @@ class MainWindow(QMainWindow):
             "correo mediante Gmail SMTP"
         )
 
-        root.addWidget(
-            title
+        logo = QLabel()
+        logo.setAlignment(Qt.AlignCenter)
+
+        image = QPixmap(
+            str(self.logo_path.parent / "hermes.png")
         )
 
-        root.addWidget(
-            subtitle
-        )
+        if not image.isNull():
+            logo.setPixmap(
+                image.scaled(
+                    250, 145,
+                    Qt.KeepAspectRatio,
+                    Qt.SmoothTransformation
+                )
+            )
+
+        header = QHBoxLayout()
+        header.setSpacing(15)
+
+        identity = QVBoxLayout()
+        identity.setSpacing(5)
+        identity.addStretch()
+
+        title.setAlignment(Qt.AlignLeft)
+        subtitle.setAlignment(Qt.AlignLeft)
+
+        identity.addWidget(title)
+        identity.addStretch()
+
+        header.addLayout(identity, 1)
+        header.addWidget(logo, 0, Qt.AlignCenter)
+        header.addStretch(1)
+
+        root.addLayout(header)
 
         form = QFormLayout()
 
@@ -328,7 +355,7 @@ class MainWindow(QMainWindow):
         self.sender_name_edit = QLineEdit()
 
         self.sender_name_edit.setPlaceholderText(
-            "Ejemplo: RSC MailLab"
+            "Ejemplo: RSC Hermes"
         )
 
         form.addRow(
@@ -517,7 +544,7 @@ class MainWindow(QMainWindow):
         )
 
         self.recipient_table.setMinimumHeight(
-            190
+            120
         )
 
         root.addWidget(
@@ -824,7 +851,7 @@ class MainWindow(QMainWindow):
         # FOOTER
         #
         footer = QLabel(
-            "RSC MailLab\n"
+            "RSC Hermes\n"
             "Desarrollado por Eddy Infante M\n"
             "© 2026 RSC • Routing • Switching • Cyber\n"
             "Herramienta educativa para entornos controlados y autorizados."
@@ -1895,7 +1922,7 @@ class MainWindow(QMainWindow):
 
             QMessageBox.information(
                 self,
-                "RSC MailLab",
+                "RSC Hermes",
                 (
                     "Proceso finalizado.\n\n"
                     f"Enviados correctamente: {sent}"
@@ -1932,7 +1959,7 @@ class MainWindow(QMainWindow):
 
             QMessageBox.critical(
                 self,
-                "RSC MailLab",
+                "RSC Hermes",
                 message,
             )
 
@@ -1944,7 +1971,7 @@ class MainWindow(QMainWindow):
 
         QMessageBox.warning(
             self,
-            "RSC MailLab",
+            "RSC Hermes",
             (
                 "Proceso finalizado.\n\n"
                 f"Enviados correctamente: {sent}\n"
@@ -2042,7 +2069,108 @@ def main():
         "Fusion"
     )
 
+    app.setStyleSheet("""
+        QWidget {
+            background-color: #080f18;
+            color: #dce8f1;
+            font-size: 13px;
+        }
+
+        QLineEdit, QPlainTextEdit, QComboBox,
+        QTableWidget, QListWidget {
+            background-color: #02070c;
+            border: 1px solid #20394d;
+            border-radius: 5px;
+            padding: 7px;
+            selection-background-color: #087da8;
+            alternate-background-color: #09131d;
+        }
+
+        QTextBrowser {
+            background-color: #ffffff;
+            color: #111111;
+            border: 1px solid #20394d;
+        }
+
+        QPushButton {
+            background-color: #10283b;
+            border: 1px solid #28516c;
+            border-radius: 5px;
+            padding: 8px 14px;
+            color: #dce8f1;
+        }
+
+        QPushButton:hover {
+            background-color: #164560;
+            border-color: #43baff;
+        }
+
+        QPushButton:disabled {
+            background-color: #101820;
+            color: #506070;
+            border-color: #20303d;
+        }
+
+        QHeaderView::section {
+            background-color: #10283b;
+            color: #43baff;
+            border: none;
+            padding: 8px;
+        }
+
+        QTabWidget::pane {
+            border: 1px solid #20394d;
+        }
+
+        QTabBar::tab {
+            background-color: #09131d;
+            padding: 9px 18px;
+        }
+
+        QTabBar::tab:selected {
+            background-color: #10283b;
+            color: #43baff;
+        }
+
+        QProgressBar {
+            background-color: #02070c;
+            border: 1px solid #20394d;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        QProgressBar::chunk {
+            background-color: #087f5b;
+            border-radius: 4px;
+        }
+
+        QScrollArea {
+            border: none;
+        }
+
+        QScrollBar:vertical {
+            background-color: #080f18;
+            width: 8px;
+        }
+
+        QScrollBar::handle:vertical {
+            background-color: #28516c;
+            border-radius: 4px;
+            min-height: 30px;
+        }
+
+        QScrollBar::add-line,
+        QScrollBar::sub-line {
+            height: 0px;
+        }
+    """)
+
     window = MainWindow()
+
+    screen = app.primaryScreen().availableGeometry()
+    geometry = window.frameGeometry()
+    geometry.moveCenter(screen.center())
+    window.move(geometry.topLeft())
 
     window.show()
 

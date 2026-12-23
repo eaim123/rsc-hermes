@@ -1,15 +1,15 @@
 #!/bin/bash
 set -e
 
-PROJECT_DIR="$HOME/rsc-maillab"
+PROJECT_DIR="$HOME/rsc-hermes"
 VERSION="0.1.0"
 ARCH="amd64"
 
 BUILD_ROOT="$PROJECT_DIR/build-deb"
-PKG_ROOT="$BUILD_ROOT/rsc-maillab_${VERSION}_${ARCH}"
+PKG_ROOT="$BUILD_ROOT/rsc-hermes_${VERSION}_${ARCH}"
 DIST_DIR="$PROJECT_DIR/dist"
 
-APP_DIR="$PKG_ROOT/opt/rsc-maillab"
+APP_DIR="$PKG_ROOT/opt/rsc-hermes"
 BIN_DIR="$PKG_ROOT/usr/bin"
 DESKTOP_DIR="$PKG_ROOT/usr/share/applications"
 ICON_DIR="$PKG_ROOT/usr/share/icons/hicolor/256x256/apps"
@@ -17,7 +17,7 @@ DEBIAN_DIR="$PKG_ROOT/DEBIAN"
 WHEEL_DIR="$APP_DIR/wheels"
 
 echo "============================================"
-echo "RSC MAILLAB - BUILD DEB"
+echo "RSC HERMES - BUILD DEB"
 echo "============================================"
 
 rm -rf "$PKG_ROOT"
@@ -58,14 +58,14 @@ rm -rf "$BUILD_VENV"
 
 echo "===== LANZADOR ====="
 
-cat > "$BIN_DIR/rsc-maillab" <<'LAUNCHER'
+cat > "$BIN_DIR/rsc-hermes" <<'LAUNCHER'
 #!/bin/bash
 
-APP_DIR="/opt/rsc-maillab"
+APP_DIR="/opt/rsc-hermes"
 PYTHON="$APP_DIR/.venv/bin/python"
 
 if [ ! -x "$PYTHON" ]; then
-    echo "ERROR: entorno Python de RSC MailLab no encontrado."
+    echo "ERROR: entorno Python de RSC Hermes no encontrado."
     exit 1
 fi
 
@@ -73,9 +73,9 @@ export PYTHONPATH="$APP_DIR"
 
 show_help() {
     cat <<'HELP'
-usage: rsc-maillab COMMAND
+usage: rsc-hermes COMMAND
 
-RSC MailLab - Laboratorio educativo de correo electrónico
+RSC Hermes - Laboratorio educativo de correo electrónico
 
 Commands:
   start       Iniciar la interfaz gráfica
@@ -96,7 +96,7 @@ case "${1:-}" in
 
         PID=$!
 
-        echo "RSC MailLab iniciado en segundo plano (PID: $PID)"
+        echo "RSC Hermes iniciado en segundo plano (PID: $PID)"
         exit 0
         ;;
 
@@ -105,10 +105,10 @@ case "${1:-}" in
             "$APP_DIR/.venv/bin/python -m rsc_maillab.gui.main" \
             >/dev/null 2>&1
         then
-            echo "RSC MailLab está ejecutándose."
+            echo "RSC Hermes está ejecutándose."
             exit 0
         else
-            echo "RSC MailLab no está ejecutándose."
+            echo "RSC Hermes no está ejecutándose."
             exit 1
         fi
         ;;
@@ -116,7 +116,7 @@ case "${1:-}" in
     version)
         exec "$PYTHON" - <<'PYVERSION'
 from rsc_maillab.version import __version__
-print(f"rsc-maillab {__version__}")
+print(f"rsc-hermes {__version__}")
 PYVERSION
         ;;
 
@@ -134,45 +134,45 @@ esac
 LAUNCHER
 
 chmod 755 \
-    "$BIN_DIR/rsc-maillab"
+    "$BIN_DIR/rsc-hermes"
 
 echo "===== DESKTOP ENTRY ====="
 
-cat > "$DESKTOP_DIR/rsc-maillab.desktop" <<'DESKTOP'
+cat > "$DESKTOP_DIR/rsc-hermes.desktop" <<'DESKTOP'
 [Desktop Entry]
 Type=Application
-Name=RSC MailLab
+Name=RSC Hermes
 Comment=Laboratorio educativo de correo electrónico
-Exec=rsc-maillab start
-Icon=rsc-maillab
+Exec=rsc-hermes start
+Icon=rsc-hermes
 Terminal=false
 Categories=Network;Education;
 StartupNotify=true
 DESKTOP
 
 chmod 644 \
-    "$DESKTOP_DIR/rsc-maillab.desktop"
+    "$DESKTOP_DIR/rsc-hermes.desktop"
 
 echo "===== ICONO ====="
 
 cp \
-    "$PROJECT_DIR/rsc_maillab/assets/rsc-maillab.png" \
-    "$ICON_DIR/rsc-maillab.png"
+    "$PROJECT_DIR/rsc_maillab/assets/hermes-avatar.png" \
+    "$ICON_DIR/rsc-hermes.png"
 
 chmod 644 \
-    "$ICON_DIR/rsc-maillab.png"
+    "$ICON_DIR/rsc-hermes.png"
 
 echo "===== CONTROL ====="
 
 cat > "$DEBIAN_DIR/control" <<CONTROL
-Package: rsc-maillab
+Package: rsc-hermes
 Version: $VERSION
 Section: utils
 Priority: optional
 Architecture: $ARCH
 Maintainer: RSC
 Depends: python3, python3-venv, libxcb-cursor0
-Description: RSC MailLab
+Description: RSC Hermes
  Laboratorio educativo de correo electrónico con soporte para
  Gmail SMTP, texto plano, HTML, listas, adjuntos y plantillas.
 CONTROL
@@ -183,11 +183,11 @@ cat > "$DEBIAN_DIR/postinst" <<'POSTINST'
 #!/bin/sh
 set -e
 
-APP_DIR="/opt/rsc-maillab"
+APP_DIR="/opt/rsc-hermes"
 VENV="$APP_DIR/.venv"
 WHEEL_DIR="$APP_DIR/wheels"
 
-echo "Configurando entorno Python de RSC MailLab..."
+echo "Configurando entorno Python de RSC Hermes..."
 
 if [ ! -x /usr/bin/python3 ]; then
     echo "ERROR: Python 3 no está disponible."
@@ -195,7 +195,7 @@ if [ ! -x /usr/bin/python3 ]; then
 fi
 
 if [ ! -d "$WHEEL_DIR" ]; then
-    echo "ERROR: no se encontraron las dependencias de RSC MailLab."
+    echo "ERROR: no se encontraron las dependencias de RSC Hermes."
     exit 1
 fi
 
@@ -223,7 +223,7 @@ if command -v gtk-update-icon-cache >/dev/null 2>&1; then
         >/dev/null 2>&1 || true
 fi
 
-echo "RSC MailLab configurado con:"
+echo "RSC Hermes configurado con:"
 "$VENV/bin/python" --version
 
 exit 0
@@ -263,28 +263,28 @@ echo "===== CONSTRUYENDO DEB ====="
 dpkg-deb \
     --build \
     "$PKG_ROOT" \
-    "$DIST_DIR/rsc-maillab_${VERSION}_${ARCH}.deb"
+    "$DIST_DIR/rsc-hermes_${VERSION}_${ARCH}.deb"
 
 echo
 echo "============================================"
-echo "OK - RSC MAILLAB DEB CREADO"
+echo "OK - RSC HERMES DEB CREADO"
 echo "============================================"
 
 ls -lh \
-    "$DIST_DIR/rsc-maillab_${VERSION}_${ARCH}.deb"
+    "$DIST_DIR/rsc-hermes_${VERSION}_${ARCH}.deb"
 
 echo
 echo "===== INFORMACIÓN ====="
 
 dpkg-deb -f \
-    "$DIST_DIR/rsc-maillab_${VERSION}_${ARCH}.deb" \
+    "$DIST_DIR/rsc-hermes_${VERSION}_${ARCH}.deb" \
     Package Version Architecture Depends Description
 
 echo
 echo "===== CONTENIDO PRINCIPAL ====="
 
 dpkg-deb -c \
-    "$DIST_DIR/rsc-maillab_${VERSION}_${ARCH}.deb" | \
+    "$DIST_DIR/rsc-hermes_${VERSION}_${ARCH}.deb" | \
 grep -E \
-'rsc-maillab$|rsc-maillab.desktop$|rsc-maillab.png$|gui/main.py$' \
+'rsc-hermes$|rsc-hermes.desktop$|rsc-hermes.png$|gui/main.py$' \
 || true
